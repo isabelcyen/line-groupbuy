@@ -658,7 +658,7 @@ tr:hover td { background: var(--green-bg); }
              background:var(--bg);border:1px solid var(--border);border-radius:8px;
              padding:12px;resize:vertical;font-family:inherit;color:var(--text)"></textarea>
     <p style="font-size:11px;color:var(--muted);margin-top:6px">
-      💡 先點「複製文案」貼到 LINE，再點圖片下方「⬇」下載後手動附圖
+      💡 文案已含圖片連結。貼到 LINE 時圖片需另外傳送；貼到 Notion / 備忘錄等平台可直接顯示連結預覽
     </p>
     <div class="modal-btns">
       <button class="btn btn-ghost" onclick="closeModal('copy-modal')">關閉</button>
@@ -2152,6 +2152,13 @@ function showCopyModal({ name, description, deadline, variants, imageUrls, produ
   if (deadlineStr) { lines.push(`⏰ 截止時間：${deadlineStr}`); lines.push(''); }
   lines.push(`👉 立即參團（點此直接下單）：`);
   lines.push(link);
+
+  // 在文案尾端加上圖片連結（供貼到 Notion / 備忘錄 / 其他平台使用）
+  if (imageUrls && imageUrls.filter(Boolean).length > 0) {
+    lines.push('');
+    lines.push('📷 商品圖片：');
+    imageUrls.filter(Boolean).forEach(u => lines.push(u));
+  }
 
   document.getElementById('copy-text').value = lines.join('\n');
 
