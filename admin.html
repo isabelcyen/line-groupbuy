@@ -658,12 +658,11 @@ tr:hover td { background: var(--green-bg); }
              background:var(--bg);border:1px solid var(--border);border-radius:8px;
              padding:12px;resize:vertical;font-family:inherit;color:var(--text)"></textarea>
     <p style="font-size:11px;color:var(--muted);margin-top:6px">
-      💡 手機點「📤 分享圖文」可同時選傳圖片＋文字給 LINE；桌機請用「📋 複製文案」後再另外傳圖
+      💡 先點「複製文案」貼到 LINE，再點圖片下方「⬇」下載後手動附圖
     </p>
     <div class="modal-btns">
       <button class="btn btn-ghost" onclick="closeModal('copy-modal')">關閉</button>
-      <button class="btn btn-ghost btn-sm" onclick="copyCopyText()" style="font-size:13px">📋 複製文案</button>
-      <button class="btn btn-primary" onclick="shareImageAndText()">📤 分享圖文</button>
+      <button class="btn btn-primary" onclick="copyCopyText()">📋 複製文案</button>
     </div>
   </div>
 </div>
@@ -2209,42 +2208,6 @@ async function downloadAllImages() {
   for (let i = 0; i < urls.length; i++) {
     await downloadImage(urls[i], i + 1);
     if (i < urls.length - 1) await new Promise(r => setTimeout(r, 300));
-  }
-}
-
-async function shareImageAndText() {
-  const imgRow = document.getElementById('copy-img-row');
-  const urls = JSON.parse(imgRow.dataset.urls || '[]');
-  const text = document.getElementById('copy-text').value;
-
-  // 無 Web Share API（桌機）→ 只複製文案，另開圖片
-  if (!navigator.share) {
-    await navigator.clipboard.writeText(text).catch(() => {});
-    toast('✅ 文案已複製！請手動傳圖片給 LINE');
-    if (urls.length) window.open(urls[0], '_blank');
-    return;
-  }
-
-  try {
-    if (urls.length && navigator.canShare) {
-      // 嘗試帶圖片分享（手機瀏覽器支援）
-      const res = await fetch(urls[0]);
-      const blob = await res.blob();
-      const ext = blob.type.includes('png') ? 'png' : 'jpg';
-      const file = new File([blob], `product.${ext}`, { type: blob.type });
-      if (navigator.canShare({ files: [file], text })) {
-        await navigator.share({ files: [file], text });
-        return;
-      }
-    }
-    // fallback：僅分享文字
-    await navigator.share({ text });
-  } catch(e) {
-    if (e.name === 'AbortError') return; // 使用者取消
-    // 最終 fallback：複製文案
-    await navigator.clipboard.writeText(text).catch(() => {});
-    toast('✅ 文案已複製！請手動傳圖片給 LINE');
-    if (urls.length) window.open(urls[0], '_blank');
   }
 }
 
