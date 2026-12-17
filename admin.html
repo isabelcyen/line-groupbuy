@@ -2135,11 +2135,11 @@ function showCopyModal({ name, description, deadline, variants, imageUrls, produ
     return `• ${def.name} — $${def.price}${quota}`;
   });
 
-  // 參團連結 → 直接開啟下單頁（與機器人推播 Flex Message 連結相同）
-  const LIFF_ORDER_ID = '2011684954-yOthIDvq';
+  // 參團連結 → 一般網址（社群貼文用；不經 liff.line.me，避免每次跳授權畫面）
+  const ORDER_PAGE = 'https://isabelcyen.github.io/line-groupbuy/index.html';
   const link = productId
-    ? `https://liff.line.me/${LIFF_ORDER_ID}?liff.state=${encodeURIComponent('?pid=' + productId)}`
-    : `https://liff.line.me/${LIFF_ORDER_ID}`;
+    ? `${ORDER_PAGE}?pid=${encodeURIComponent(productId)}`
+    : ORDER_PAGE;
 
   // 組合文案
   const lines = [];
