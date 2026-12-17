@@ -1118,7 +1118,7 @@ async function submitOrder() {
     if (resp.data?.warning === 'DUPLICATE_ORDER') {
       const ex = resp.data.existingOrder;
       if (!confirm(`⚠️ 您已訂購過！\n訂單：${ex.order_id}\n規格：${ex.variant}\n確定再次訂購？`)) {
-        liff.closeWindow();
+        leavePage();
         return;
       }
       const resp2 = await apiPost({
@@ -1179,8 +1179,17 @@ function openSuccessModal(orderId, selected, total) {
   loadTrackingData(orderId);
 }
 
+function leavePage() { goToGroup(); }
+
 // ── ✅ 回團購群組頁 → liff.closeWindow() ─────────────────────────────────────
 function goToGroup() {
+  // 一般網址開啟（?web=1，社群貼文連結）：不是 LIFF 視窗，closeWindow 會跳「開啟外部應用程式」→ 直接提示手動關閉
+  if (new URLSearchParams(location.search).get('web') === '1') {
+    const m = document.getElementById('success-modal');
+    if (m) { m.classList.remove('open'); m.style.display = 'none'; }
+    showToast('✅ 已完成！請按右上角 ✕ 關閉頁面');
+    return;
+  }
   try { liff.closeWindow(); } catch (e) { console.warn('liff.closeWindow failed', e); }
   // iOS LINE 有時點「允許」後無反應，2 秒後顯示提示引導用戶手動返回
   setTimeout(() => {

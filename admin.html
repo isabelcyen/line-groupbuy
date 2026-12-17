@@ -2138,7 +2138,7 @@ function showCopyModal({ name, description, deadline, variants, imageUrls, produ
   // 參團連結 → 一般網址（社群貼文用；不經 liff.line.me，避免每次跳授權畫面）
   const ORDER_PAGE = 'https://isabelcyen.github.io/line-groupbuy/index.html';
   const link = productId
-    ? `${ORDER_PAGE}?pid=${encodeURIComponent(productId)}`
+    ? `${ORDER_PAGE}?pid=${encodeURIComponent(productId)}&web=1`
     : ORDER_PAGE;
 
   // 組合文案
