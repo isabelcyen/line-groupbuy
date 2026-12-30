@@ -687,13 +687,14 @@ async function initApp() {
 
   // 讀 URL tab 參數
   const params = new URLSearchParams(liff.getDecodedIDToken ? window.location.search : '');
-  let initTab = params.get('tab') || 'announcements';
+  const urlTab = params.get('tab');
+  let initTab = urlTab || 'announcements';
 
-  // 若下單頁留下旗標，自動跳到「我的參團」
+  // 若下單頁留下旗標，自動跳到「我的參團」（旗標一律清除；網址有明確指定 ?tab= 時以網址為準）
   try {
     if (localStorage.getItem('newOrderPlaced') === '1') {
       localStorage.removeItem('newOrderPlaced');
-      initTab = 'myorders';
+      if (!urlTab) initTab = 'myorders';
     }
   } catch(e) {}
 
