@@ -1185,9 +1185,8 @@ function leavePage() { goToGroup(); }
 function goToGroup() {
   // 一般網址開啟（?web=1，社群貼文連結）：不是 LIFF 視窗，closeWindow 會跳「開啟外部應用程式」→ 直接提示手動關閉
   if (new URLSearchParams(location.search).get('web') === '1') {
-    const m = document.getElementById('success-modal');
-    if (m) { m.classList.remove('open'); m.style.display = 'none'; }
-    showToast('✅ 已完成！請按右上角 ✕ 關閉頁面');
+    // 改導向會員中心「我的參團」（同一個瀏覽器視窗內換頁，不用 closeWindow，也不會回到下單表單）
+    location.href = 'member.html?tab=myorders';
     return;
   }
   try { liff.closeWindow(); } catch (e) { console.warn('liff.closeWindow failed', e); }
