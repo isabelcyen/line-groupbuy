@@ -534,7 +534,7 @@ button { cursor: pointer; border: none; font-family: inherit; }
       </div>
     </div>
     <div class="bottom-bar">
-      <button class="btn-primary" onclick="goToGroup()">回團購群組頁</button>
+      <button class="btn-primary btn-go-group" onclick="goToGroup()">回團購群組頁</button>
     </div>
   </div>
 
@@ -578,7 +578,7 @@ button { cursor: pointer; border: none; font-family: inherit; }
 
     <!-- 操作按鈕 -->
     <div style="display:flex;flex-direction:column;gap:10px">
-      <button class="btn-primary" style="border-radius:var(--radius-sm)" onclick="goToGroup()">回團購群組頁</button>
+      <button class="btn-primary btn-go-group" style="border-radius:var(--radius-sm)" onclick="goToGroup()">回團購群組頁</button>
     </div>
   </div>
 </div>
@@ -1182,6 +1182,11 @@ function openSuccessModal(orderId, selected, total) {
 function leavePage() { goToGroup(); }
 
 // ── ✅ 回團購群組頁 → liff.closeWindow() ─────────────────────────────────────
+// 一般網址開啟（?web=1）時，按鈕實際是前往會員中心「我的參團」，文字同步改成「回我的參團頁」
+if (new URLSearchParams(location.search).get('web') === '1') {
+  document.querySelectorAll('.btn-go-group').forEach(b => { b.textContent = '回我的參團頁'; });
+}
+
 function goToGroup() {
   // 一般網址開啟（?web=1，社群貼文連結）：不是 LIFF 視窗，closeWindow 會跳「開啟外部應用程式」→ 直接提示手動關閉
   if (new URLSearchParams(location.search).get('web') === '1') {
