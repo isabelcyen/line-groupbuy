@@ -671,7 +671,8 @@ async function api(body) {
 async function initApp() {
   try {
     await liff.init({ liffId: LIFF_ID });
-    if (!liff.isLoggedIn()) { liff.login(); return; }
+    // 一般網址開啟（社群貼文連結）時需登入；redirectUri 必須帶回目前網址，否則會被導回 LIFF 預設網址而遺失 ?tab=
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: window.location.href }); return; }
     const profile = await liff.getProfile();
     me.userId = profile.userId;
     me.name   = profile.displayName;
