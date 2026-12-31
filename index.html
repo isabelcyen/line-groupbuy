@@ -415,16 +415,30 @@ button { cursor: pointer; border: none; font-family: inherit; }
 
       <!-- 商品資訊 -->
       <div class="card" id="prod-header-card" style="display:none">
-        <div id="prod-header-img-wrap" style="margin:-16px -16px 12px;border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;display:none;position:relative">
-          <div id="prod-img-carousel" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none"></div>
-          <div id="prod-img-dots" style="display:none;position:absolute;bottom:8px;left:0;right:0;justify-content:center;gap:5px;pointer-events:none"></div>
+        <div id="prod-header-img-wrap" style="margin:-16px -16px 12px;border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;display:none">
+          <div id="prod-img-grid"></div>
         </div>
         <style>
-          #prod-img-carousel::-webkit-scrollbar{display:none}
-          #prod-img-carousel>div{min-width:100%;scroll-snap-align:start}
-          #prod-img-carousel img{width:100%;max-height:60vh;object-fit:contain;background:#000;display:block}
-          .img-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);transition:background .2s}
-          .img-dot.active{background:#fff}
+          #prod-img-grid{display:flex;flex-direction:column;gap:3px}
+          #prod-img-grid .pg-hero,#prod-img-grid .pg-tile{display:block;width:100%;object-fit:cover;background:#111;cursor:zoom-in}
+          #prod-img-grid .pg-single{display:block;width:100%;max-height:60vh;object-fit:contain;background:#000;cursor:zoom-in}
+          #prod-img-grid .pg-hero{aspect-ratio:3/2;object-position:center 30%}
+          #prod-img-grid .pg-row{display:grid;gap:3px}
+          #prod-img-grid .pg-row.c1{grid-template-columns:1fr}
+          #prod-img-grid .pg-row.c2{grid-template-columns:1fr 1fr}
+          #prod-img-grid .pg-row.c3{grid-template-columns:1fr 1fr 1fr}
+          #prod-img-grid .c1 .pg-tile{aspect-ratio:16/9}
+          #prod-img-grid .c2 .pg-tile{aspect-ratio:4/3}
+          #prod-img-grid .c3 .pg-tile{aspect-ratio:1/1}
+          #prod-img-grid .c3 .pg-tile:last-child:nth-child(3n+1){grid-column:1/-1;aspect-ratio:16/9}
+          #prod-img-grid .c2 .pg-tile:last-child:nth-child(2n+1){grid-column:1/-1;aspect-ratio:16/9}
+          #img-viewer{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:none;flex-direction:column}
+          #img-viewer.open{display:flex}
+          #img-viewer .iv-strip{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+          #img-viewer .iv-strip::-webkit-scrollbar{display:none}
+          #img-viewer .iv-strip>div{min-width:100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
+          #img-viewer img{max-width:100%;max-height:100%;object-fit:contain}
+          #img-viewer .iv-close{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:20px;line-height:36px;text-align:center;cursor:pointer}
         </style>
         <div style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:.3px;margin-bottom:4px">🛒 團購開團囉！</div>
         <div id="prod-header-name" style="font-size:19px;font-weight:700;line-height:1.35;margin-bottom:12px"></div>
@@ -637,6 +651,26 @@ function parseVariant(str) {
   return { name: s.trim(), price: null, quota: 0 };
 }
 
+// ── 圖片放大瀏覽（點拼貼圖片開啟，左右滑動切換，點背景或 ✕ 關閉）──────────
+function openImgViewer(urls, startIdx) {
+  let v = document.getElementById('img-viewer');
+  if (!v) {
+    v = document.createElement('div');
+    v.id = 'img-viewer';
+    v.innerHTML = '<button class="iv-close" type="button" aria-label="關閉">✕</button><div class="iv-strip"></div>';
+    document.body.appendChild(v);
+    v.addEventListener('click', (e) => {
+      if (e.target === v || e.target.classList.contains('iv-close') || e.target.classList.contains('iv-strip') || e.target.parentElement.parentElement === v && e.target.tagName === 'DIV') {
+        v.classList.remove('open');
+      }
+    });
+  }
+  const strip = v.querySelector('.iv-strip');
+  strip.innerHTML = urls.map(u => `<div><img src="${u}" alt=""></div>`).join('');
+  v.classList.add('open');
+  strip.scrollLeft = strip.clientWidth * startIdx;
+}
+
 // ── 初始化 ────────────────────────────────────────────────────────────────────
 async function init() {
   try {
@@ -773,26 +807,28 @@ function renderProduct(p) {
   const headerCard = document.getElementById('prod-header-card');
   if (headerCard) {
     headerCard.style.display = '';
-    // 圖片輪播（支援多張）
+    // 圖片拼貼（第一張大圖在上，其餘在下方並排；單張則完整顯示）
     const imgUrls = (p.imageUrl || '').split(',').map(s => s.trim()).filter(Boolean);
     const imgWrap = document.getElementById('prod-header-img-wrap');
     if (imgUrls.length && imgWrap) {
-      const carousel = document.getElementById('prod-img-carousel');
-      const dotsEl   = document.getElementById('prod-img-dots');
-      if (carousel) {
-        carousel.innerHTML = imgUrls.map(url =>
-          `<div style="min-width:100%;scroll-snap-align:start"><img src="${url}" alt=""></div>`
-        ).join('');
-      }
-      if (dotsEl && imgUrls.length > 1) {
-        dotsEl.style.display = 'flex';
-        dotsEl.innerHTML = imgUrls.map((_, i) =>
-          `<span class="img-dot${i === 0 ? ' active' : ''}" data-idx="${i}"></span>`
-        ).join('');
-        carousel.addEventListener('scroll', () => {
-          const idx = Math.round(carousel.scrollLeft / carousel.offsetWidth);
-          dotsEl.querySelectorAll('.img-dot').forEach((d, j) => d.classList.toggle('active', j === idx));
-        }, {passive: true});
+      const grid = document.getElementById('prod-img-grid');
+      if (grid) {
+        const imgTag = (cls, i) => `<img class="${cls}" src="${imgUrls[i]}" alt="" data-idx="${i}" loading="lazy">`;
+        let html = '';
+        if (imgUrls.length === 1) {
+          html = imgTag('pg-single', 0);
+        } else {
+          html = imgTag('pg-hero', 0);
+          const rest = imgUrls.length - 1;
+          const cols = rest === 4 ? 2 : Math.min(rest, 3);
+          html += `<div class="pg-row c${cols}">` +
+            imgUrls.slice(1).map((_, k) => imgTag('pg-tile', k + 1)).join('') + '</div>';
+        }
+        grid.innerHTML = html;
+        grid.onclick = (e) => {
+          const t = e.target.closest('img[data-idx]');
+          if (t) openImgViewer(imgUrls, Number(t.dataset.idx));
+        };
       }
       imgWrap.style.display = '';
     } else if (imgWrap) {
